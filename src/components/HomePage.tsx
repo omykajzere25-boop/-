@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Check, Cloud, Code2, Cpu, Globe, HelpCircle, Library, TrendingUp, Zap } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Cloud, Code2, Cpu, Gamepad2, Globe, HelpCircle, Library, TrendingUp, Zap } from 'lucide-react';
 import { D, L, N, MODULE_PALETTE, firstLessonOf, totalTaskCount } from '../utils/storage';
 import type { UserProgress, UserSession } from '../types/curriculum';
 import { ModuleHoverSvg } from './ModuleHoverSvg';
@@ -21,8 +21,8 @@ export function HomePage({ user, progress, onNavigate }: HomePageProps) {
   return (
     <div className="relative">
       {/* ===== NEXORA-STYLE LUMINOUS COSMIC HERO CARD OVER SKY + CLOUDS ===== */}
-      <div className="max-w-[1260px] mx-auto px-4 sm:px-6 pt-2">
-        <section className="aurora-cosmic-card relative overflow-hidden rounded-[28px] px-5 sm:px-8 pt-6 pb-8 text-white shadow-[0_28px_70px_-22px_rgba(29,78,216,0.45)] border border-white/35">
+      <div className="max-w-[1260px] mx-auto px-3 sm:px-6 pt-2">
+        <section className="aurora-cosmic-card relative overflow-hidden rounded-[24px] sm:rounded-[28px] px-4 sm:px-8 pt-5 sm:pt-6 pb-6 sm:pb-8 text-white shadow-[0_28px_70px_-22px_rgba(29,78,216,0.45)] border border-white/35">
           {/* Orbital geometry rings & glowing specks */}
           <div
             aria-hidden="true"
@@ -36,24 +36,24 @@ export function HomePage({ user, progress, onNavigate }: HomePageProps) {
           <div className="relative z-10 max-w-[1160px] mx-auto">
             {/* Centered Hero Headline */}
             <div className="text-center max-w-2xl mx-auto">
-              <div className="text-[11px] font-bold tracking-[0.24em] uppercase text-white/95 mb-2.5">
+              <div className="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-white/95 mb-2">
                 ОҚУ · ТӘЖІРИБЕ · ӨЗІН-ӨЗІ ТЕКСЕРУ
               </div>
-              <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-[1.08] text-balance text-white">
+              <h1 className="text-2xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-[1.1] text-balance text-white">
                 Информатиканы бірге үйренейік
               </h1>
-              <p className="mt-2.5 text-sm sm:text-[15px] text-white/95 max-w-xl mx-auto leading-relaxed">
+              <p className="mt-2.5 text-xs sm:text-[15px] text-white/95 max-w-xl mx-auto leading-relaxed">
                 Қазақ тіліндегі интерактивті курс: {D.SEC.length} модуль, {N} сабақ, виртуалды
                 зертханалар және {totalTasks} тапсырма. Жүйе үлгеріміңізді есептеп, келесі
                 қадамды бағыттайды.
               </p>
 
               {/* Primary & Secondary CTAs */}
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              <div className="mt-4 sm:mt-5 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 sm:gap-2.5">
                 <button
                   type="button"
                   onClick={() => onNavigate(`#/l/${startLessonIdx}`)}
-                  className="px-5 py-2.5 rounded-full bg-white text-[#0f1b4d] font-bold text-sm shadow-[0_14px_30px_-10px_rgba(7,22,110,0.65)] hover:bg-violet-50 hover:-translate-y-0.5 transition-all inline-flex items-center gap-2 cursor-pointer"
+                  className="col-span-2 sm:col-span-1 px-5 py-2.5 rounded-full bg-white text-[#0f1b4d] font-bold text-xs sm:text-sm shadow-[0_14px_30px_-10px_rgba(7,22,110,0.65)] hover:bg-violet-50 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>
                     {isStudent
@@ -67,19 +67,28 @@ export function HomePage({ user, progress, onNavigate }: HomePageProps) {
 
                 <button
                   type="button"
-                  onClick={() => onNavigate('#/guide')}
-                  className="px-4 py-2.5 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white font-semibold text-sm hover:bg-white/25 transition-all inline-flex items-center gap-2 cursor-pointer"
+                  onClick={() => onNavigate('#/games')}
+                  className="px-3.5 py-2.5 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white font-semibold text-xs sm:text-sm hover:bg-white/25 transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <HelpCircle className="w-4 h-4" />
-                  <span>Қалай жұмыс істейді</span>
+                  <Gamepad2 className="w-4 h-4 shrink-0" />
+                  <span>Ойындар (4)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('#/guide')}
+                  className="px-3.5 py-2.5 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white font-semibold text-xs sm:text-sm hover:bg-white/25 transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <HelpCircle className="w-4 h-4 shrink-0" />
+                  <span>Нұсқаулық</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onNavigate('#/lib')}
-                  className="px-4 py-2.5 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white font-semibold text-sm hover:bg-white/25 transition-all inline-flex items-center gap-2 cursor-pointer"
+                  className="col-span-2 sm:col-span-1 px-4 py-2.5 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white font-semibold text-xs sm:text-sm hover:bg-white/25 transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <Library className="w-4 h-4" />
+                  <Library className="w-4 h-4 shrink-0" />
                   <span>Кітапхана</span>
                 </button>
               </div>
@@ -289,11 +298,11 @@ export function HomePage({ user, progress, onNavigate }: HomePageProps) {
       </div>
 
       {/* ===== CONTENT BELOW HERO ===== */}
-      <div className="max-w-[1220px] mx-auto px-4 sm:px-6 pb-20 mt-9 relative z-20">
+      <div className="max-w-[1220px] mx-auto px-3 sm:px-6 pb-20 mt-7 sm:mt-9 relative z-20">
         {/* 10 Colorful Modules */}
-        <div className="flex flex-wrap items-baseline justify-between gap-4 mb-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-3 mb-5 sm:mb-6">
           <div>
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0f1b4d]">
+            <h2 className="text-xl sm:text-4xl font-extrabold tracking-tight text-[#0f1b4d]">
               Он модуль.{' '}
               <span className="text-blue-600">Қауіпсіздіктен желіге дейін.</span>
             </h2>
@@ -308,7 +317,7 @@ export function HomePage({ user, progress, onNavigate }: HomePageProps) {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-5">
           {D.SEC.map((sec, k) => {
             const firstIdx = firstLessonOf(k);
             const count = D.CNT[k];

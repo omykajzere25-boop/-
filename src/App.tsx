@@ -20,6 +20,7 @@ import { AuthGate } from './components/AuthGate';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { HomePage } from './components/HomePage';
+import { GamesPage } from './components/GamesPage';
 import { LessonWorkspace } from './components/LessonWorkspace';
 import {
   GlossaryPage,
@@ -52,6 +53,7 @@ function parseHash(hash: string, progress: UserProgress): AppRoute {
   if (root === 'gl') return { page: 'gl' };
   if (root === 'lib') return { page: 'lib' };
   if (root === 'guide') return { page: 'guide' };
+  if (root === 'games') return { page: 'games' };
   if (root === 'me') return { page: 'me' };
   if (root === 't') return { page: 't' };
   return { page: 'home' };
@@ -261,6 +263,10 @@ function AppContent() {
         {route.page === 'lib' && <LibraryPage />}
 
         {route.page === 'guide' && <GuidePage />}
+
+        {route.page === 'games' && (
+          <GamesPage user={user} progress={progress} onAward={handleAward} />
+        )}
 
         {route.page === 'me' && (
           <ProgressPage

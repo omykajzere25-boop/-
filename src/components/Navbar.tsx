@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Search, LogOut, Menu, X } from 'lucide-react';
-import { D, L, lessonNum, totalTaskCount } from '../utils/storage';
+import { D, L, lessonNum } from '../utils/storage';
 import type { UserSession } from '../types/curriculum';
 
 interface NavbarProps {
@@ -87,7 +87,8 @@ export function Navbar({ user, pts, activePage, onNavigate, onLogout, overHero =
   const navLinks = [
     { key: 'home', label: 'Басты', hash: '#/' },
     { key: 'l', label: 'Сабақтар', hash: '#/l' },
-    { key: 'tasks', label: `Тапсырмалар (${totalTaskCount()})`, hash: '#/tasks' },
+    { key: 'tasks', label: 'Тапсырмалар', hash: '#/tasks' },
+    { key: 'games', label: 'Ойын', hash: '#/games' },
     { key: 'gl', label: 'Глоссарий', hash: '#/gl' },
     isTeacher
       ? { key: 't', label: 'Оқытушы', hash: '#/t' }
@@ -103,9 +104,9 @@ export function Navbar({ user, pts, activePage, onNavigate, onLogout, overHero =
     : 'bg-blue-50/90 border border-blue-100/90';
 
   return (
-    <header className="sticky top-0 z-40 px-4 pt-3 pb-2 no-print">
+    <header className="sticky top-0 z-40 px-3 sm:px-4 pt-2.5 sm:pt-3 pb-1.5 sm:pb-2 no-print">
       <div
-        className={`max-w-[1260px] mx-auto rounded-full border backdrop-blur-xl px-4 py-2 flex items-center justify-between gap-4 lg:gap-8 transition-colors duration-200 ${barSurface}`}
+        className={`max-w-[1260px] mx-auto rounded-full border backdrop-blur-xl px-3 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8 transition-colors duration-200 ${barSurface}`}
       >
         {/* Zone 1: Brand wordmark */}
         <a
@@ -114,7 +115,7 @@ export function Navbar({ user, pts, activePage, onNavigate, onLogout, overHero =
             e.preventDefault();
             onNavigate('#/');
           }}
-          className="flex items-center gap-2.5 font-extrabold text-lg tracking-tight whitespace-nowrap shrink-0"
+          className="flex items-center gap-2 sm:gap-2.5 font-extrabold text-base sm:text-lg tracking-tight whitespace-nowrap shrink-0"
         >
           <BrandEmblem />
           <span>INFORMATIKA</span>
@@ -150,7 +151,7 @@ export function Navbar({ user, pts, activePage, onNavigate, onLogout, overHero =
         </nav>
 
         {/* Zone 3: Search, XP & Primary Action */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <div ref={searchWrapRef} className="relative hidden sm:block">
             <div className="relative flex items-center">
               <Search
@@ -208,7 +209,7 @@ export function Navbar({ user, pts, activePage, onNavigate, onLogout, overHero =
 
           {!isTeacher && (
             <span
-              className={`px-3 py-1.5 rounded-full text-xs font-extrabold tabular-nums whitespace-nowrap shrink-0 ${
+              className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold tabular-nums whitespace-nowrap shrink-0 ${
                 overHero
                   ? 'bg-cyan-300/20 text-cyan-100 border border-cyan-200/35'
                   : 'bg-blue-50 text-blue-700 border border-blue-200'
@@ -222,21 +223,22 @@ export function Navbar({ user, pts, activePage, onNavigate, onLogout, overHero =
             type="button"
             onClick={onLogout}
             title="Шығу"
-            className={`h-9 px-4 rounded-full text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-transform active:scale-95 cursor-pointer ${
+            aria-label="Шығу"
+            className={`h-8 sm:h-9 px-2.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-transform active:scale-95 cursor-pointer ${
               overHero
                 ? 'bg-white text-[#0f1b4d] hover:bg-blue-50 shadow-md'
                 : 'bg-gradient-to-r from-[#2563eb] to-[#1d4ed8] text-white hover:brightness-110 shadow-sm'
             }`}
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Шығу</span>
+            <span className="hidden sm:inline">Шығу</span>
           </button>
 
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Мәзір"
-            className={`lg:hidden w-9 h-9 rounded-full inline-flex items-center justify-center border cursor-pointer ${
+            className={`lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center border cursor-pointer ${
               overHero ? 'bg-white/15 border-white/25 text-white' : 'bg-white border-blue-100 text-[#0f1b4d]'
             }`}
           >
@@ -247,22 +249,61 @@ export function Navbar({ user, pts, activePage, onNavigate, onLogout, overHero =
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden max-w-[1260px] mx-auto mt-2 rounded-2xl bg-white/95 backdrop-blur-xl border border-blue-100 shadow-xl p-3 flex flex-col gap-1.5 text-[#0f1b4d]">
-          {navLinks.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onNavigate(item.hash);
-              }}
-              className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold ${
-                activePage === item.key ? 'bg-blue-600 text-white' : 'hover:bg-blue-50'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="lg:hidden max-w-[1260px] mx-auto mt-2 rounded-2xl bg-white/95 backdrop-blur-xl border border-blue-100 shadow-xl p-3 flex flex-col gap-2 text-[#0f1b4d]">
+          {/* Mobile Search */}
+          <div className="relative sm:hidden">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Сабақ немесе термин іздеу..."
+              className="w-full h-10 pl-9 pr-3 rounded-xl bg-slate-50 border border-blue-100 text-sm text-[#0f1b4d] focus:bg-white focus:border-blue-400"
+            />
+          </div>
+          {query.trim().length >= 2 && (
+            <div className="sm:hidden max-h-48 overflow-auto rounded-xl border border-blue-100 bg-slate-50/70 divide-y divide-slate-100">
+              {searchHits.length > 0 ? (
+                searchHits.map((hit) => (
+                  <button
+                    key={hit.index}
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      setQuery('');
+                      onNavigate(`#/l/${hit.index}`);
+                    }}
+                    className="w-full text-left px-3 py-2 text-xs hover:bg-blue-50"
+                  >
+                    <span className="font-mono font-bold text-blue-600 mr-1.5">
+                      {lessonNum(hit.index)}
+                    </span>
+                    <span className="font-bold text-[#0f1b4d]">{L[hit.index].t.split('.')[0]}</span>
+                  </button>
+                ))
+              ) : (
+                <div className="px-3 py-2 text-xs text-slate-500">Ештеңе табылмады.</div>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-col gap-1">
+            {navLinks.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onNavigate(item.hash);
+                }}
+                className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold ${
+                  activePage === item.key ? 'bg-blue-600 text-white' : 'hover:bg-blue-50'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </header>

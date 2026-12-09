@@ -63,5 +63,6 @@ export type AppRoute =
   | { page: 'gl' }
   | { page: 'lib' }
   | { page: 'guide' }
+  | { page: 'games' }
   | { page: 'me' }
   | { page: 't' };

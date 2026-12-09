@@ -9,6 +9,8 @@ import {
   lessonNum,
   lessonTaskCount,
 } from '../utils/storage';
+import { ttsManager, useKazakhSpeech } from '../utils/ttsPlayer';
+import { GlossaryAudioBar, SpeakButton } from './AudioTheoryPlayer';
 import type { FirestoreUserProfile, UserProgress, UserSession } from '../types/curriculum';
 
 /* ==================== ТАПСЫРМАЛАР ТІЗІМІ ==================== */
@@ -20,13 +22,13 @@ export function TasksPage({
   onNavigate: (hash: string) => void;
 }) {
   return (
-    <div className="max-w-[1220px] mx-auto px-4 sm:px-6 py-8 pb-20">
-      <h1 className="text-3xl font-extrabold text-[#0f1b4d] tracking-tight">Тапсырмалар</h1>
-      <p className="text-sm text-slate-600 mt-1 mb-6">
+    <div className="max-w-[1220px] mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-20">
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0f1b4d] tracking-tight">Тапсырмалар</h1>
+      <p className="text-xs sm:text-sm text-slate-600 mt-1 mb-5 sm:mb-6">
         Тапсырмаларды сабақ арқылы орындайсыз. Сабақты таңдаңыз.
       </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
         {L.map((lesson, i) => {
           const total = lessonTaskCount(i);
           const doneInLesson = Object.keys(progress.ans).filter((k) =>
@@ -78,6 +80,13 @@ export function TasksPage({
 /* ==================== ГЛОССАРИЙ ==================== */
 export function GlossaryPage({ onNavigate }: { onNavigate: (hash: string) => void }) {
   const [filter, setFilter] = useState('');
+  const speech = useKazakhSpeech();
+
+  useEffect(() => {
+    return () => {
+      ttsManager.stop();
+    };
+  }, []);
 
   const terms = useMemo(() => {
     const list: [string, string, number][] = [];
@@ -94,11 +103,13 @@ export function GlossaryPage({ onNavigate }: { onNavigate: (hash: string) => voi
   );
 
   return (
-    <div className="max-w-[1220px] mx-auto px-4 sm:px-6 py-8 pb-20">
-      <h1 className="text-3xl font-extrabold text-[#0f1b4d] tracking-tight">Глоссарий</h1>
-      <p className="text-sm text-slate-600 mt-1 mb-5">
-        {terms.length} термин. Сабаққа өту үшін терминді басыңыз.
+    <div className="max-w-[1220px] mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-20">
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0f1b4d] tracking-tight">Глоссарий</h1>
+      <p className="text-xs sm:text-sm text-slate-600 mt-1 mb-4 sm:mb-5">
+        {terms.length} термин. Дыбыс түймесі арқылы термин мен анықтамасын тыңдаңыз немесе сабаққа өту үшін карточканы басыңыз.
       </p>
+
+      <GlossaryAudioBar />
 
       <input
         type="search"
@@ -112,17 +123,44 @@ export function GlossaryPage({ onNavigate }: { onNavigate: (hash: string) => voi
         <p className="text-sm text-slate-500">Ештеңе табылмады.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {filtered.map(([term, def, idx], k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => onNavigate(`#/l/${idx}`)}
-              className="text-left bg-white rounded-2xl p-4 border border-blue-100 hover:border-blue-300 transition-colors shadow-sm cursor-pointer"
-            >
-              <div className="font-mono font-bold text-sm text-blue-700 mb-1">{term}</div>
-              <div className="text-sm text-slate-600 leading-snug">{def}</div>
-            </button>
-          ))}
+          {filtered.map(([term, def, idx], k) => {
+            const termId = `glossary-${idx}-${term}`;
+            const isActive =
+              speech.activeId === termId &&
+              (speech.status === 'playing' || speech.status === 'loading');
+
+            return (
+              <div
+                key={`${idx}-${term}-${k}`}
+                role="button"
+                tabIndex={0}
+                onClick={() => onNavigate(`#/l/${idx}`)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onNavigate(`#/l/${idx}`);
+                  }
+                }}
+                className={`text-left bg-white rounded-2xl p-4 border transition-all shadow-sm cursor-pointer flex items-start justify-between gap-3 ${
+                  isActive
+                    ? 'border-blue-400 ring-2 ring-blue-200/80 bg-blue-50/30'
+                    : 'border-blue-100 hover:border-blue-300'
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="font-mono font-bold text-sm text-blue-700 mb-1">{term}</div>
+                  <div className="text-sm text-slate-600 leading-snug">{def}</div>
+                </div>
+                <SpeakButton
+                  id={termId}
+                  label={term}
+                  text={`${term}. ${def}`}
+                  variant="term"
+                  stopPropagation
+                />
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
@@ -265,10 +303,10 @@ export function ProgressPage({
     .map(([i]) => Number(i));
 
   return (
-    <div className="max-w-[1220px] mx-auto px-4 sm:px-6 py-8 pb-20 space-y-6">
-      <h1 className="text-3xl font-extrabold text-[#0f1b4d] tracking-tight">Менің үлгерімім</h1>
+    <div className="max-w-[1220px] mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-20 space-y-5 sm:space-y-6">
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0f1b4d] tracking-tight">Менің үлгерімім</h1>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
         <div className="bg-white rounded-3xl p-6 border border-blue-100 shadow-sm">
           <div className="text-3xl font-extrabold text-[#0f1b4d] tabular-nums">{pct}%</div>
           <div className="text-sm text-slate-500 mt-1">курс аяқталды</div>
@@ -448,13 +486,13 @@ export function TeacherCabinetPage({ user }: { user: UserSession }) {
   };
 
   return (
-    <div className="max-w-[1220px] mx-auto px-4 sm:px-6 py-8 pb-20 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="max-w-[1220px] mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-20 space-y-4 sm:space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-[#0f1b4d] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0f1b4d] tracking-tight">
             Оқытушы кабинеті
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-xs sm:text-sm text-slate-600 mt-1">
             Тіркелген студенттердің сервердегі нәтижелері мен аяқталған сабақтар статистикасы.
           </p>
         </div>

@@ -164,18 +164,18 @@ export function AuthGate({ pendingUser = null, onAuthenticated }: AuthGateProps)
   };
 
   return (
-    <div className="min-h-screen sky-page-bg relative overflow-hidden flex flex-col justify-center px-4 py-10">
+    <div className="min-h-screen sky-page-bg relative overflow-hidden flex flex-col justify-center px-3 sm:px-4 py-6 sm:py-10">
       <SkyClouds />
       <AuroraParticles />
 
       <div className="relative z-10 max-w-5xl w-full mx-auto">
         {/* Top brand bar */}
-        <div className="flex items-center justify-between gap-4 mb-7 text-[#0f1b4d]">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-4 mb-5 sm:mb-7 text-[#0f1b4d]">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <BrandEmblem />
             <div>
-              <div className="text-xl font-extrabold tracking-tight leading-none">INFORMATIKA</div>
-              <div className="text-xs text-[#5b7691] mt-1">
+              <div className="text-lg sm:text-xl font-extrabold tracking-tight leading-none">INFORMATIKA</div>
+              <div className="text-[11px] sm:text-xs text-[#5b7691] mt-1">
                 Цифрлық білім платформасы · қазақ тілінде
               </div>
             </div>
@@ -190,12 +190,12 @@ export function AuthGate({ pendingUser = null, onAuthenticated }: AuthGateProps)
         </div>
 
         {/* Main Cosmic Glass Shell */}
-        <div className="rounded-[30px] overflow-hidden border border-white/95 bg-white/90 shadow-[0_32px_80px_-20px_rgba(29,78,216,0.34)]">
-          <div className="px-6 sm:px-10 pt-9 pb-7 text-white border-b border-white/25 aurora-cosmic-card">
-            <div className="text-xs tracking-[0.22em] uppercase text-white font-semibold mb-3">
+        <div className="rounded-[24px] sm:rounded-[30px] overflow-hidden border border-white/95 bg-white/90 shadow-[0_32px_80px_-20px_rgba(29,78,216,0.34)]">
+          <div className="px-5 sm:px-10 pt-7 sm:pt-9 pb-6 sm:pb-7 text-white border-b border-white/25 aurora-cosmic-card">
+            <div className="text-[11px] sm:text-xs tracking-[0.18em] sm:tracking-[0.22em] uppercase text-white font-semibold mb-2.5">
               GOOGLE АККАУНТ · БҰЛТТЫҚ ДЕРЕКҚОР
             </div>
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] max-w-2xl text-balance text-white">
+            <h1 className="text-2xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] max-w-2xl text-balance text-white">
               Информатиканы бір платформада үйреніңіз
             </h1>
             <p className="text-sm sm:text-base text-white mt-3 max-w-2xl leading-relaxed">
@@ -340,8 +340,8 @@ export function AuthGate({ pendingUser = null, onAuthenticated }: AuthGateProps)
             </div>
           ) : (
             /* Dual Google Sign-In Cards */
-            <div className="p-6 sm:p-8 bg-slate-50/95 backdrop-blur-xl space-y-4">
-              <div className="grid md:grid-cols-2 gap-6">
+            <div className="p-4 sm:p-8 bg-slate-50/95 backdrop-blur-xl space-y-4">
+              <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
                 {/* Teacher Card */}
                 <div className="bg-white rounded-2xl p-6 border border-violet-200/90 shadow-[0_14px_34px_-18px_rgba(124,58,237,0.32)] flex flex-col">
                   <div className="flex items-center gap-3 mb-2">
