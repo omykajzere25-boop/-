@@ -607,7 +607,9 @@ export function LessonWorkspace({
 
         {tab === 'lab' && (
           <LabGames
+            key={safeIndex}
             lessonIndex={safeIndex}
+            progress={progress}
             onAward={(key, xp) => onAward(safeIndex, key, xp)}
             onGoTasks={() => onNavigate(`#/l/${safeIndex}/tk`)}
           />

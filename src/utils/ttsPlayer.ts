@@ -157,7 +157,7 @@ class KazakhSpeechManager {
   }
 
   private cacheKey(text: string, voice: KazakhVoice, rate: SpeechRate): string {
-    return this.state.provider === 'gemini' ? `${voice}|${text}` : `${voice}|${rate}|${text}`;
+    return this.state.provider === 'azure' ? `${voice}|${rate}|${text}` : `${voice}|${text}`;
   }
 
   private setBlobCache(key: string, url: string): void {
@@ -254,16 +254,18 @@ class KazakhSpeechManager {
       return false;
     }
     try {
+      const voices = window.speechSynthesis.getVoices();
+      const kkVoice = voices.find((v) => v.lang.toLowerCase().startsWith('kk'));
+      // Do not emit garbled English synthesis if the OS has no Kazakh voice installed
+      if (!kkVoice) {
+        return false;
+      }
+
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'kk-KZ';
       utter.rate = this.state.rate;
-
-      const voices = window.speechSynthesis.getVoices();
-      const kkVoice = voices.find((v) => v.lang.toLowerCase().startsWith('kk'));
-      if (kkVoice) {
-        utter.voice = kkVoice;
-      }
+      utter.voice = kkVoice;
 
       utter.onstart = () => {
         if (token !== this.playToken) return;
@@ -285,7 +287,7 @@ class KazakhSpeechManager {
           status: 'error',
           usingFallback: true,
           notice:
-            'Azure Speech кілті (AZURE_SPEECH_KEY) орнатылмаған және браузерде қазақша дауыс қолжетімсіз.',
+            'Gemini TTS кілті (GEMINI_API_KEY) бапталмаған және браузер дауысы ойнатылмады.',
         });
       };
 
@@ -466,20 +468,22 @@ class KazakhSpeechManager {
       const errObj = err as Error & { code?: string };
       const isConfigErr = errObj?.code === 'TTS_NOT_CONFIGURED';
       if (isConfigErr) {
-        this.patch({ ttsConfigured: false });
+        this.patch({ ttsConfigured: false, provider: 'none' });
       }
 
       const fallbackOk = this.speakWithBrowserFallback(item.text, token);
       if (fallbackOk) {
         this.patch({
           notice: isConfigErr
-            ? 'Сервердегі дыбыстау қызметі бапталмаған — уақытша браузер дауысы қолданылды.'
-            : 'Серверлік дыбыс уақытша қолжетімсіз — браузер дауысы қолданылды.',
+            ? 'Gemini TTS (GEMINI_API_KEY) бапталмаған — браузердің қазақша дауысы қолданылды.'
+            : 'Серверлік аудио уақытша қолжетімсіз — браузердің қазақша дауысы қолданылды.',
         });
       } else {
         this.patch({
           status: 'error',
-          notice: errObj?.message || 'Дыбыстау сәтсіз аяқталды.',
+          notice:
+            errObj?.message ||
+            'Gemini дыбыстау қызметі уақытша қолжетімсіз. Settings > Secrets бөлімінде GEMINI_API_KEY барына көз жеткізіңіз.',
         });
       }
     }

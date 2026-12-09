@@ -107,11 +107,32 @@ export function AuthGate({ pendingUser = null, onAuthenticated }: AuthGateProps)
       setNeedsOnboarding(fbUser);
       setFullName(fbUser.displayName || '');
     } catch (err) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code || '')
+          : '';
       const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('popup-closed-by-user') || msg.includes('cancelled-popup-request')) {
+      if (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request' ||
+        msg.includes('popup-closed-by-user') ||
+        msg.includes('cancelled-popup-request')
+      ) {
         setAuthError('Google терезесі жабылды. Қайта кіріп көріңіз.');
+      } else if (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) {
+        setAuthError(
+          'Браузер қалқымалы терезені (pop-up) бұғаттады. Осы сайтқа pop-up рұқсат беріп, қайта басыңыз.'
+        );
+      } else if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
+        setAuthError(
+          'Бұл домен Firebase Authentication рұқсат тізіміне енбеген (auth/unauthorized-domain).'
+        );
+      } else if (code === 'auth/network-request-failed' || msg.includes('network-request-failed')) {
+        setAuthError('Желі байланысы үзілді. Интернетті тексеріп қайта кіріңіз.');
       } else {
-        setAuthError('Google арқылы кіру сәтсіз аяқталды. Қайта байқап көріңіз.');
+        setAuthError(
+          `Google арқылы кіру сәтсіз аяқталды${code ? ` (${code})` : ''}. Қайта байқап көріңіз.`
+        );
       }
     } finally {
       setLoadingRole(null);

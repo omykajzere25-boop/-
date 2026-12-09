@@ -30,17 +30,58 @@ const MAX_CACHE_ENTRIES = 160;
 const audioCache = new Map<string, CachedAudio>();
 
 // Dedicated Gemini v1beta client for speech generation (no extra API key required)
-const ttsAi = process.env.GEMINI_API_KEY
-  ? new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
+let cachedGeminiKey = '';
+let cachedTtsAi: GoogleGenAI | null = null;
+
+function getGeminiTtsClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY?.trim() || '';
+  if (!apiKey) {
+    cachedGeminiKey = '';
+    cachedTtsAi = null;
+    return null;
+  }
+  if (!cachedTtsAi || cachedGeminiKey !== apiKey) {
+    cachedGeminiKey = apiKey;
+    cachedTtsAi = new GoogleGenAI({
+      apiKey,
       apiVersion: 'v1beta',
       httpOptions: {
         headers: {
           'User-Agent': 'aistudio-build',
         },
       },
-    })
-  : null;
+    });
+  }
+  return cachedTtsAi;
+}
+
+function wrapPcm16AsWav(pcm: Buffer, sampleRate = 24000, channels = 1): Buffer {
+  const header = Buffer.alloc(44);
+  const byteRate = sampleRate * channels * 2;
+  const blockAlign = channels * 2;
+
+  header.write('RIFF', 0, 'ascii');
+  header.writeUInt32LE(36 + pcm.length, 4);
+  header.write('WAVE', 8, 'ascii');
+  header.write('fmt ', 12, 'ascii');
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(channels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(16, 34);
+  header.write('data', 36, 'ascii');
+  header.writeUInt32LE(pcm.length, 40);
+
+  return Buffer.concat([header, pcm]);
+}
+
+function parseSampleRate(mimeType: string): number {
+  const match = mimeType.match(/rate=(\d+)/i);
+  const rate = match ? Number(match[1]) : 24000;
+  return Number.isFinite(rate) && rate >= 8000 && rate <= 96000 ? rate : 24000;
+}
 
 function escapeXml(raw: string): string {
   return raw
@@ -94,6 +135,7 @@ async function synthesizeWithGemini(
   cleanText: string,
   voice: KazakhVoice
 ): Promise<CachedAudio> {
+  const ttsAi = getGeminiTtsClient();
   if (!ttsAi) {
     throw new Error('GEMINI_NOT_CONFIGURED');
   }
@@ -129,14 +171,68 @@ async function synthesizeWithGemini(
     },
   });
 
-  const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+  const parts = response.candidates?.[0]?.content?.parts || [];
+  const audioPart = parts.find((p) => Boolean(p?.inlineData?.data));
+  const base64Audio = audioPart?.inlineData?.data;
+  const mimeType = (audioPart?.inlineData?.mimeType || 'audio/wav').toLowerCase();
+
   if (!base64Audio) {
     throw new Error('GEMINI_EMPTY_AUDIO');
   }
 
+  const rawBuffer = Buffer.from(base64Audio, 'base64');
+  const hasRiffHeader =
+    rawBuffer.length >= 12 && rawBuffer.subarray(0, 4).toString('ascii') === 'RIFF';
+
+  if (!hasRiffHeader && (mimeType.includes('l16') || mimeType.includes('pcm'))) {
+    return {
+      buffer: wrapPcm16AsWav(rawBuffer, parseSampleRate(mimeType), 1),
+      contentType: 'audio/wav',
+    };
+  }
+
   return {
-    buffer: Buffer.from(base64Audio, 'base64'),
-    contentType: 'audio/wav',
+    buffer: rawBuffer,
+    contentType: mimeType.startsWith('audio/') && !mimeType.includes('pcm') && !mimeType.includes('l16')
+      ? mimeType.split(';')[0]
+      : 'audio/wav',
+  };
+}
+
+function classifyGeminiTtsError(err: unknown): {
+  status: number;
+  code: string;
+  message: string;
+} {
+  const msg = err instanceof Error ? err.message : String(err);
+  const statusMatch = msg.match(/\b(400|401|403|404|429|500|502|503)\b/);
+  const statusCode = statusMatch ? Number(statusMatch[1]) : 502;
+
+  if (msg.includes('GEMINI_NOT_CONFIGURED')) {
+    return {
+      status: 503,
+      code: 'TTS_NOT_CONFIGURED',
+      message: 'Gemini TTS іске қосу үшін Settings > Secrets бөлімінде GEMINI_API_KEY кілтін орнатыңыз.',
+    };
+  }
+  if (statusCode === 401 || statusCode === 403 || msg.includes('API_KEY_INVALID') || msg.includes('PERMISSION_DENIED')) {
+    return {
+      status: statusCode === 403 ? 403 : 400,
+      code: 'GEMINI_KEY_INVALID',
+      message: 'GEMINI_API_KEY жарамсыз немесе рұқсаты шектелген. Settings > Secrets бөлімін тексеріңіз.',
+    };
+  }
+  if (statusCode === 429 || msg.includes('RESOURCE_EXHAUSTED')) {
+    return {
+      status: 429,
+      code: 'GEMINI_QUOTA_EXHAUSTED',
+      message: 'Gemini дыбыстау сұраныс лимиті аяқталды. Бір сәттен соң қайталап көріңіз.',
+    };
+  }
+  return {
+    status: 502,
+    code: 'TTS_FAILED',
+    message: 'Gemini қазақша аудиосын генерациялау уақытша сәтсіз аяқталды.',
   };
 }
 
@@ -149,6 +245,7 @@ async function startServer(): Promise<void> {
 
   app.get('/api/tts/status', (_req: Request, res: Response) => {
     const azureCfg = getAzureConfig();
+    const ttsAi = getGeminiTtsClient();
     const provider = azureCfg ? 'azure' : ttsAi ? 'gemini' : 'none';
     res.json({
       configured: provider !== 'none',
@@ -199,11 +296,12 @@ async function startServer(): Promise<void> {
 
     const ratePct = formatProsodyRate(body.rate);
     const azureCfg = getAzureConfig();
+    const ttsAi = getGeminiTtsClient();
 
     if (!azureCfg && !ttsAi) {
       res.status(503).json({
         error: 'TTS_NOT_CONFIGURED',
-        message: 'Серверде дыбыстау қызметі бапталмаған.',
+        message: 'Gemini дыбыстау қызметі бапталмаған (Settings > Secrets ішінде GEMINI_API_KEY қажет).',
       });
       return;
     }
@@ -275,7 +373,7 @@ async function startServer(): Promise<void> {
       }
     }
 
-    // 2. Built-in free-tier Gemini 3.8 Flash Lite TTS (zero extra API key required)
+    // 2. Built-in Gemini 3.8 Flash Lite TTS
     try {
       const entry = await synthesizeWithGemini(cleanedText, requestedVoice);
       cacheSet(hash, entry);
@@ -287,9 +385,10 @@ async function startServer(): Promise<void> {
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unknown error';
       console.error('[TTS] Gemini TTS failed:', msg);
-      res.status(502).json({
-        error: 'TTS_FAILED',
-        message: 'Қазақша аудионы генерациялау уақытша сәтсіз аяқталды.',
+      const classified = classifyGeminiTtsError(err);
+      res.status(classified.status).json({
+        error: classified.code,
+        message: classified.message,
       });
     }
   });

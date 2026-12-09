@@ -197,7 +197,11 @@ export function AudioTheoryPlayer({ lessonPrefix, items }: AudioTheoryPlayerProp
               ? `${currentIdx + 1} / ${items.length} бөлім${isPlaying ? ` · ${speech.progressPct}%` : ''}`
               : speech.provider === 'azure'
                 ? 'Azure Neural KK'
-                : 'AI Қазақша дауыс'}
+                : speech.provider === 'gemini'
+                  ? 'Gemini AI · Қазақша'
+                  : speech.ttsConfigured === false
+                    ? 'Gemini TTS бапталмаған'
+                    : 'Gemini AI · Қазақша'}
           </div>
         </div>
 
@@ -216,7 +220,7 @@ export function AudioTheoryPlayer({ lessonPrefix, items }: AudioTheoryPlayerProp
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-200" />
           <span>
             {speech.notice ||
-              'Сервердегі дыбыстау қызметі уақытша қолжетімсіз — браузер резервті дауысы қолданылады.'}
+              'Gemini дыбыстау қызметін қосу үшін AI Studio → Settings > Secrets бөліміне GEMINI_API_KEY кілтін қосыңыз.'}
           </span>
         </div>
       )}
@@ -412,7 +416,7 @@ export function GlossaryAudioBar() {
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
           <span>
             {speech.notice ||
-              'Сервердегі дыбыстау қызметі уақытша қолжетімсіз — браузер резервті дауысы қолданылады.'}
+              'Gemini дыбыстау қызметін қосу үшін AI Studio → Settings > Secrets бөліміне GEMINI_API_KEY кілтін қосыңыз.'}
           </span>
         </div>
       )}

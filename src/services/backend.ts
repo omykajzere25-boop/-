@@ -13,7 +13,7 @@ import { db, handleFirestoreError, OperationType } from '../firebase';
 import type { FirestoreUserProfile, UserProgress, UserRole } from '../types/curriculum';
 import { emptyProgress } from '../utils/storage';
 
-export const ADMIN_EMAIL = 'omykajzere25@gmail.com';
+export const ADMIN_EMAILS = new Set(['starzizi909@gmail.com', 'omykajzere25@gmail.com']);
 
 function sanitizeStr(value: string, maxLen: number, fallback: string): string {
   const cleaned = value.trim().replace(/\s+/g, ' ').slice(0, maxLen);
@@ -44,7 +44,7 @@ export async function checkIsAdmin(
   emailVerified?: boolean | null
 ): Promise<boolean> {
   if (!emailVerified) return false;
-  if (email && email.toLowerCase() === ADMIN_EMAIL) return true;
+  if (email && ADMIN_EMAILS.has(email.toLowerCase())) return true;
   const path = `admins/${uid}`;
   try {
     const snap = await getDoc(doc(db, 'admins', uid));
